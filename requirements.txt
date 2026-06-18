@@ -1,0 +1,8 @@
+# 本项目使用 Python 标准库
+# 图形界面需要 Pillow 处理图片
+Pillow>=10.0.0
+# Web界面需要 Flask
+Flask>=3.0.0
+# 支持的格式：
+# - ZIP (zipfile)
+# - TAR.GZ (tarfile)

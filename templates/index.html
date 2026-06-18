@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FileCompressTool - 文件压缩工具</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #00ffff, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #a0a0c0;
+            font-size: 1.1rem;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 8px;
+            border-radius: 12px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 15px 25px;
+            background: transparent;
+            border: none;
+            color: #a0a0c0;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #00ffff, #8b5cf6);
+            color: #0f0c29;
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Card */
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        /* Drop Zone */
+        .drop-zone {
+            border: 3px dashed rgba(0, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(0, 255, 255, 0.02);
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: #00ffff;
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        .drop-zone-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .drop-zone-text {
+            font-size: 1.1rem;
+            color: #a0a0c0;
+            margin-bottom: 5px;
+        }
+
+        .drop-zone-hint {
+            font-size: 0.9rem;
+            color: #6b6b8a;
+        }
+
+        /* File List */
+        .file-list {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: background 0.2s;
+        }
+
+        .file-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+        }
+
+        .file-name {
+            color: #fff;
+        }
+
+        .remove-btn {
+            background: rgba(239, 68, 68, 0.2);
+            border: none;
+            color: #ef4444;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .remove-btn:hover {
+            background: rgba(239, 68, 68, 0.4);
+        }
+
+        /* Options */
+        .options {
+            margin-top: 25px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .option-group {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .option-label {
+            display: block;
+            color: #a0a0c0;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .option-input,
+        .option-select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+
+        .option-input:focus,
+        .option-select:focus {
+            outline: none;
+            border-color: #00ffff;
+        }
+
+        /* Action Button */
+        .action-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 18px;
+            background: linear-gradient(135deg, #00ffff, #8b5cf6);
+            border: none;
+            border-radius: 12px;
+            color: #0f0c29;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .action-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Status */
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .status.success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+            color: #10b981;
+            display: block;
+        }
+
+        .status.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            display: block;
+        }
+
+        .status.info {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid #8b5cf6;
+            color: #8b5cf6;
+            display: block;
+        }
+
+        /* Download Link */
+        .download-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .download-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        /* Progress */
+        .progress-bar {
+            margin-top: 20px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar.active {
+            display: block;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00ffff, #8b5cf6);
+            width: 0%;
+            transition: width 0.3s ease;
+            border-radius: 4px;
+        }
+
+        /* Bottom Image */
+        .bottom-image {
+            margin-top: 40px;
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.2);
+        }
+
+        .bottom-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 20px;
+            color: #6b6b8a;
+            font-size: 0.9rem;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 255, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🚀 FileCompressTool</h1>
+            <p>笔电男大手搓小玩具——简易压缩工具</p>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('compress')">📦 压缩喵</button>
+            <button class="tab-btn" onclick="switchTab('decompress')">📂 解压喵</button>
+        </div>
+
+        <!-- Compress Tab -->
+        <div id="compress-tab" class="tab-content active">
+            <div class="card">
+                <!-- Drop Zone -->
+                <div class="drop-zone" id="compress-drop-zone">
+                    <div class="drop-zone-icon">📁</div>
+                    <div class="drop-zone-text">拖拽文件/文件夹到此处喵 或 点击选择喵</div>
+                    <div class="drop-zone-hint">支持 .txt, .html, .c, .cpp, .java, .docx, .xlsx 等格式喵，也支持文件夹喵</div>
+                    <div style="margin-top: 15px;">
+                        <button onclick="document.getElementById('compress-files').click()" style="background: rgba(0,255,255,0.2); border: 1px solid #0ff; color: #0ff; padding: 8px 15px; border-radius: 6px; cursor: pointer; margin-right: 10px;">
+                            📄 选择文件
+                        </button>
+                        <button onclick="document.getElementById('compress-folder').click()" style="background: rgba(139,92,246,0.2); border: 1px solid #8b5cf6; color: #8b5cf6; padding: 8px 15px; border-radius: 6px; cursor: pointer;">
+                            📂 选择文件夹
+                        </button>
+                    </div>
+                    <input type="file" id="compress-files" multiple hidden>
+                    <input type="file" id="compress-folder" webkitdirectory directory hidden>
+                </div>
+
+                <!-- File List -->
+                <div class="file-list" id="compress-file-list"></div>
+
+                <!-- Options -->
+                <div class="options">
+                    <div class="option-group">
+                        <label class="option-label">压缩格式</label>
+                        <select class="option-select" id="compress-format">
+                            <option value="zip">ZIP</option>
+                            <option value="tar">TAR.GZ</option>
+                        </select>
+                    </div>
+                    <div class="option-group">
+                        <label class="option-label">输出文件名</label>
+                        <input type="text" class="option-input" id="compress-output" placeholder="compressed (下载时可选择保存位置)">
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button class="action-btn" id="compress-btn" onclick="compress()" disabled>
+                    ⚡ 开始压缩
+                </button>
+
+                <!-- Progress -->
+                <div class="progress-bar" id="compress-progress">
+                    <div class="progress-fill" id="compress-progress-fill"></div>
+                </div>
+
+                <!-- Status -->
+                <div class="status" id="compress-status"></div>
+            </div>
+        </div>
+
+        <!-- Decompress Tab -->
+        <div id="decompress-tab" class="tab-content">
+            <div class="card">
+                <!-- Drop Zone -->
+                <div class="drop-zone" id="decompress-drop-zone" onclick="document.getElementById('decompress-files').click()">
+                    <div class="drop-zone-icon">📦</div>
+                    <div class="drop-zone-text">拖拽压缩文件到此处喵 或 点击选择喵</div>
+                    <div class="drop-zone-hint">支持 .zip, .tar, .tar.gz 等格式喵</div>
+                    <input type="file" id="decompress-files" hidden>
+                </div>
+
+                <!-- File List -->
+                <div class="file-list" id="decompress-file-list"></div>
+
+                <!-- Action Button -->
+                <button class="action-btn" id="decompress-btn" onclick="decompress()" disabled>
+                    ⚡ 开始解压
+                </button>
+
+                <!-- Progress -->
+                <div class="progress-bar" id="decompress-progress">
+                    <div class="progress-fill" id="decompress-progress-fill"></div>
+                </div>
+
+                <!-- Status -->
+                <div class="status" id="decompress-status"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Image -->
+        <div class="bottom-image" id="bottomImageContainer">
+            <img src="/imagesrc.jpg" alt="底部装饰图片" id="bottomImage" onerror="hideBottomImage()">
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>● gui制作学习中 | 简易压缩工具谢谢支持喵</p>
+        </div>
+    </div>
+
+    <script>
+        // 隐藏底部图片（如果加载失败）
+        function hideBottomImage() {
+            const container = document.getElementById('bottomImageContainer');
+            if (container) {
+                container.style.display = 'none';
+            }
+        }
+
+        let compressFiles = [];
+        let decompressFile = null;
+
+        // Tab Switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(`${tab}-tab`).classList.add('active');
+        }
+
+        // Initialize Drag and Drop
+        function initDragDrop() {
+            // Compress drop zone
+            const compressDropZone = document.getElementById('compress-drop-zone');
+            const compressFileInput = document.getElementById('compress-files');
+            const compressFolderInput = document.getElementById('compress-folder');
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                compressDropZone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                compressDropZone.addEventListener(eventName, () => {
+                    compressDropZone.classList.add('dragover');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                compressDropZone.addEventListener(eventName, () => {
+                    compressDropZone.classList.remove('dragover');
+                }, false);
+            });
+
+            compressDropZone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                handleFiles(files, 'compress');
+            });
+
+            compressFileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files, 'compress');
+            });
+
+            compressFolderInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files, 'compress', true);
+            });
+
+            // Decompress drop zone
+            const decompressDropZone = document.getElementById('decompress-drop-zone');
+            const decompressFileInput = document.getElementById('decompress-files');
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                decompressDropZone.addEventListener(eventName, preventDefaults, false);
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                decompressDropZone.addEventListener(eventName, () => {
+                    decompressDropZone.classList.add('dragover');
+                }, false);
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                decompressDropZone.addEventListener(eventName, () => {
+                    decompressDropZone.classList.remove('dragover');
+                }, false);
+            });
+
+            decompressDropZone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                handleFiles(files, 'decompress');
+            });
+
+            decompressFileInput.addEventListener('change', (e) => {
+                handleFiles(e.target.files, 'decompress');
+            });
+        }
+
+        // Handle File Selection
+        function handleFiles(files, type, isFolder = false) {
+            if (type === 'compress') {
+                if (isFolder) {
+                    // 处理文件夹上传，添加到现有文件列表
+                    for (let i = 0; i < files.length; i++) {
+                        compressFiles.push(files[i]);
+                    }
+                } else {
+                    // 处理文件上传，追加到列表
+                    for (let i = 0; i < files.length; i++) {
+                        compressFiles.push(files[i]);
+                    }
+                }
+                
+                // 自动设置输出文件名
+                if (compressFiles.length > 0) {
+                    let autoName = getDefaultOutputName(compressFiles);
+                    document.getElementById('compress-output').value = autoName;
+                }
+                
+                renderFileList(compressFiles, 'compress');
+                document.getElementById('compress-btn').disabled = compressFiles.length === 0;
+            } else {
+                decompressFile = files[0];
+                renderFileList(decompressFile ? [decompressFile] : [], 'decompress');
+                document.getElementById('decompress-btn').disabled = !decompressFile;
+            }
+        }
+
+        // Get default output name based on selected files
+        function getDefaultOutputName(files) {
+            if (files.length === 0) return 'compressed';
+            
+            // 检查第一个文件/文件夹
+            const firstFile = files[0];
+            
+            // 如果是文件夹
+            if (firstFile.webkitRelativePath && firstFile.webkitRelativePath.split('/').length > 1) {
+                // 提取文件夹名
+                return firstFile.webkitRelativePath.split('/')[0];
+            } else if (files.length === 1) {
+                // 单个文件，去掉扩展名
+                return firstFile.name.replace(/\.[^/.]+$/, '');
+            } else {
+                // 多个文件/文件夹
+                return 'compressed';
+            }
+        }
+
+        // Render File List
+        function renderFileList(files, type) {
+            const list = document.getElementById(`${type}-file-list`);
+            list.innerHTML = '';
+            
+            files.forEach((file, index) => {
+                const item = document.createElement('div');
+                item.className = 'file-item';
+                const isFolder = file.webkitRelativePath && file.webkitRelativePath.split('/').length > 1;
+                const displayName = isFolder ? file.webkitRelativePath.split('/')[0] + ' (文件夹)' : file.name;
+                
+                item.innerHTML = `
+                    <div class="file-info">
+                        <span class="file-icon">${isFolder ? '📁' : '📄'}</span>
+                        <span class="file-name">${displayName}</span>
+                    </div>
+                    <button class="remove-btn" onclick="removeFile(${index}, '${type}')">✕</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // Remove File
+        function removeFile(index, type) {
+            if (type === 'compress') {
+                compressFiles.splice(index, 1);
+                
+                // 自动更新输出文件名
+                if (compressFiles.length > 0) {
+                    let autoName = getDefaultOutputName(compressFiles);
+                    document.getElementById('compress-output').value = autoName;
+                } else {
+                    document.getElementById('compress-output').value = '';
+                }
+                
+                renderFileList(compressFiles, type);
+                document.getElementById('compress-btn').disabled = compressFiles.length === 0;
+            } else {
+                decompressFile = null;
+                renderFileList([], type);
+                document.getElementById('decompress-btn').disabled = true;
+            }
+        }
+
+        // Compress Function
+        async function compress() {
+            if (compressFiles.length === 0) return;
+
+            const btn = document.getElementById('compress-btn');
+            const progress = document.getElementById('compress-progress');
+            const progressFill = document.getElementById('compress-progress-fill');
+            const status = document.getElementById('compress-status');
+
+            btn.disabled = true;
+            progress.classList.add('active');
+            status.className = 'status info';
+            status.textContent = '正在压缩...';
+
+            const formData = new FormData();
+            compressFiles.forEach(file => formData.append('files', file));
+            formData.append('format', document.getElementById('compress-format').value);
+            formData.append('output_name', document.getElementById('compress-output').value || 'compressed');
+
+            // Simulate progress
+            progressFill.style.width = '30%';
+
+            try {
+                const response = await fetch('/api/compress', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                progressFill.style.width = '100%';
+
+                if (result.success) {
+                    status.className = 'status success';
+                    status.innerHTML = `
+                        🎉 ${result.message}<br>
+                        <small>点击下方按钮选择保存位置喵</small><br>
+                        <a href="/download/${result.filename}" class="download-link" download>
+                            📥 下载 ${result.filename}
+                        </a>
+                    `;
+                    // 自动触发下载
+                    setTimeout(() => {
+                        const link = document.createElement('a');
+                        link.href = `/download/${result.filename}`;
+                        link.download = result.filename;
+                        link.click();
+                    }, 500);
+                } else {
+                    status.className = 'status error';
+                    status.textContent = `错误: ${result.error}`;
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.textContent = `错误: ${error.message}`;
+            } finally {
+                btn.disabled = false;
+                progress.classList.remove('active');
+                progressFill.style.width = '0%';
+            }
+        }
+
+        // Decompress Function
+        async function decompress() {
+            if (!decompressFile) return;
+
+            const btn = document.getElementById('decompress-btn');
+            const progress = document.getElementById('decompress-progress');
+            const progressFill = document.getElementById('decompress-progress-fill');
+            const status = document.getElementById('decompress-status');
+
+            btn.disabled = true;
+            progress.classList.add('active');
+            status.className = 'status info';
+            status.textContent = '正在解压...';
+
+            const formData = new FormData();
+            formData.append('archive', decompressFile);
+
+            // Simulate progress
+            progressFill.style.width = '30%';
+
+            try {
+                const response = await fetch('/api/decompress', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                progressFill.style.width = '100%';
+
+                if (result.success) {
+                    status.className = 'status success';
+                    status.innerHTML = `${result.message}<br>文件已解压到: ${result.path}了喵`;
+                } else {
+                    status.className = 'status error';
+                    status.textContent = `错误: ${result.error}`;
+                }
+            } catch (error) {
+                status.className = 'status error';
+                status.textContent = `错误: ${error.message}`;
+            } finally {
+                btn.disabled = false;
+                progress.classList.remove('active');
+                progressFill.style.width = '0%';
+            }
+        }
+
+        // Initialize
+        initDragDrop();
+    </script>
+</body>
+</html>
