@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置 - FileCompressTool</title>
+    <style id="theme-styles">
+        /* 基础样式 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .back-button {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .section {
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .section h2 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+        }
+
+        /* 主题选择器 */
+        .theme-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .theme-option {
+            padding: 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 3px solid transparent;
+        }
+
+        .theme-option:hover {
+            transform: translateY(-3px);
+        }
+
+        .theme-option.active {
+            border-color: #00ffff;
+        }
+
+        /* 光标预览区 */
+        .cursor-preview {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .cursor-option {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .cursor-option:hover {
+            transform: scale(1.05);
+        }
+
+        .cursor-option.active {
+            border-color: #00ffff;
+        }
+
+        .cursor-preview-box {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .cursor-name {
+            font-size: 0.9rem;
+        }
+
+        /* 字体大小控制 */
+        .font-size-control {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .font-size-control input[type="range"] {
+            flex: 1;
+            height: 8px;
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .font-size-preview {
+            font-size: 1rem;
+            padding: 10px 20px;
+            border-radius: 8px;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        /* 赛博朋克主题 */
+        body.cyberpunk {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #fff;
+        }
+
+        body.cyberpunk .section {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.cyberpunk .back-button {
+            background: linear-gradient(135deg, #00ffff, #8b5cf6);
+            color: #0f0c29;
+        }
+
+        body.cyberpunk .back-button:hover {
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.4);
+        }
+
+        body.cyberpunk .theme-option {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+        }
+
+        body.cyberpunk .theme-option:hover {
+            background: rgba(0, 255, 255, 0.2);
+        }
+
+        body.cyberpunk .cursor-option {
+            background: rgba(139, 92, 246, 0.1);
+            border: 2px solid rgba(139, 92, 246, 0.3);
+        }
+
+        body.cyberpunk .cursor-option:hover {
+            background: rgba(139, 92, 246, 0.2);
+        }
+
+        body.cyberpunk .cursor-preview-box {
+            background: rgba(0, 255, 255, 0.2);
+        }
+
+        /* 可爱风主题 */
+        body.cute {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #5a3e2b;
+        }
+
+        body.cute .section {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid #ffb3c1;
+        }
+
+        body.cute .back-button {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            color: #5a3e2b;
+        }
+
+        body.cute .back-button:hover {
+            box-shadow: 0 5px 20px rgba(255, 154, 158, 0.4);
+        }
+
+        body.cute .theme-option {
+            background: #fff0f5;
+            border: 2px solid #ffc0cb;
+        }
+
+        body.cute .theme-option:hover {
+            background: #ffe4e9;
+        }
+
+        body.cute .cursor-option {
+            background: #fff5ee;
+            border: 2px solid #ffb6c1;
+        }
+
+        body.cute .cursor-option:hover {
+            background: #ffe4e1;
+        }
+
+        body.cute .cursor-preview-box {
+            background: #ffc0cb;
+        }
+
+        /* 纯白简洁风 */
+        body.minimal {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        body.minimal .section {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        body.minimal .back-button {
+            background: #333;
+            color: #fff;
+        }
+
+        body.minimal .back-button:hover {
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        body.minimal .theme-option {
+            background: #fff;
+            border: 2px solid #ddd;
+        }
+
+        body.minimal .theme-option:hover {
+            background: #f5f5f5;
+        }
+
+        body.minimal .cursor-option {
+            background: #fff;
+            border: 2px solid #ddd;
+        }
+
+        body.minimal .cursor-option:hover {
+            background: #f5f5f5;
+        }
+
+        body.minimal .cursor-preview-box {
+            background: #e0e0e0;
+        }
+
+        /* 地中海彩色风 */
+        body.mediterranean {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        body.mediterranean .section {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        body.mediterranean .back-button {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: #fff;
+        }
+
+        body.mediterranean .back-button:hover {
+            box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+        }
+
+        body.mediterranean .theme-option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        body.mediterranean .theme-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        body.mediterranean .cursor-option {
+            background: rgba(102, 126, 234, 0.2);
+            border: 2px solid rgba(102, 126, 234, 0.4);
+        }
+
+        body.mediterranean .cursor-option:hover {
+            background: rgba(102, 126, 234, 0.3);
+        }
+
+        body.mediterranean .cursor-preview-box {
+            background: rgba(240, 147, 251, 0.3);
+        }
+
+        /* 多巴胺风 */
+        body.dopamine {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 50%, #30cfd0 100%);
+            color: #333;
+        }
+
+        body.dopamine .section {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 3px solid #ff6b6b;
+        }
+
+        body.dopamine .back-button {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            color: #fff;
+        }
+
+        body.dopamine .back-button:hover {
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        body.dopamine .theme-option {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #4ecdc4;
+        }
+
+        body.dopamine .theme-option:hover {
+            border-color: #ff6b6b;
+        }
+
+        body.dopamine .cursor-option {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #ffe66d;
+        }
+
+        body.dopamine .cursor-option:hover {
+            border-color: #ff6b6b;
+        }
+
+        body.dopamine .cursor-preview-box {
+            background: #ffe66d;
+        }
+    </style>
+</head>
+<body class="cyberpunk">
+    <div class="container">
+        <a href="/" class="back-button" id="backLink">← 返回主页</a>
+        
+        <div class="header">
+            <h1>⚙️ 设置</h1>
+            <p>自定义你的压缩工具体验</p>
+        </div>
+
+        <!-- 界面风格 -->
+        <div class="section">
+            <h2>🎨 界面风格</h2>
+            <div class="theme-selector">
+                <div class="theme-option active" data-theme="cyberpunk" onclick="setTheme('cyberpunk')">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🌃</div>
+                    <div>赛博朋克</div>
+                </div>
+                <div class="theme-option" data-theme="cute" onclick="setTheme('cute')">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🌸</div>
+                    <div>可爱风</div>
+                </div>
+                <div class="theme-option" data-theme="minimal" onclick="setTheme('minimal')">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🤍</div>
+                    <div>纯白简洁风</div>
+                </div>
+                <div class="theme-option" data-theme="mediterranean" onclick="setTheme('mediterranean')">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🏖️</div>
+                    <div>地中海彩色风</div>
+                </div>
+                <div class="theme-option" data-theme="dopamine" onclick="setTheme('dopamine')">
+                    <div style="font-size: 2rem; margin-bottom: 10px;">🌈</div>
+                    <div>多巴胺风</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 字体大小 -->
+        <div class="section">
+            <h2>📝 字体大小</h2>
+            <div class="font-size-control">
+                <span style="font-size: 0.8rem;">小</span>
+                <input type="range" id="fontSizeSlider" min="12" max="24" value="16" onchange="updateFontSize(this.value)">
+                <span style="font-size: 1.4rem;">大</span>
+                <div class="font-size-preview" id="fontSizePreview">16px</div>
+            </div>
+        </div>
+
+        <!-- 光标设置 -->
+        <div class="section">
+            <h2>🖱️ 鼠标光标</h2>
+            <p style="margin-bottom: 20px;">选择你喜欢的光标样式</p>
+            <div class="cursor-preview" id="cursorPreview">
+                <!-- 光标选项将通过JavaScript动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTheme = 'cyberpunk';
+        let currentCursor = 'Normal Select';
+        let currentFontSize = 16;
+
+        // 光标列表
+        const cursors = [
+            'Normal Select', 'Help Select', 'Busy', 'Work', 'Text Select',
+            'Precision Select', 'Link Select', 'Location Select', 'Person Select',
+            'Unavailable', 'Vertical Resize', 'Horizontal Resize',
+            'Diagonal Resize 1', 'Diagonal Resize 2', 'Move', 'Hand'
+        ];
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+            generateCursorOptions();
+        });
+
+        // 设置主题
+        function setTheme(theme) {
+            currentTheme = theme;
+            document.body.className = theme;
+            
+            document.querySelectorAll('.theme-option').forEach(el => {
+                el.classList.remove('active');
+            });
+            document.querySelector(`[data-theme="${theme}"]`).classList.add('active');
+            
+            saveSettings();
+        }
+
+        // 更新字体大小
+        function updateFontSize(size) {
+            currentFontSize = parseInt(size);
+            document.getElementById('fontSizePreview').textContent = `${size}px`;
+            document.getElementById('fontSizePreview').style.fontSize = `${size * 0.8}px`;
+            
+            document.documentElement.style.fontSize = `${size}px`;
+            saveSettings();
+        }
+
+        // 生成光标选项
+        function generateCursorOptions() {
+            const container = document.getElementById('cursorPreview');
+            container.innerHTML = '';
+            
+            cursors.forEach(cursorName => {
+                const div = document.createElement('div');
+                div.className = 'cursor-option' + (cursorName === currentCursor ? ' active' : '');
+                div.onclick = () => setCursor(cursorName);
+                
+                const preview = document.createElement('div');
+                preview.className = 'cursor-preview-box';
+                preview.textContent = '🖱️';
+                
+                const name = document.createElement('div');
+                name.className = 'cursor-name';
+                name.textContent = cursorName;
+                
+                div.appendChild(preview);
+                div.appendChild(name);
+                container.appendChild(div);
+            });
+        }
+
+        // 应用光标
+        function applyCursor(cursorName) {
+            const cursorMap = {
+                'Normal Select': '/Ryo/Normal Select.ani',
+                'Help Select': '/Ryo/Help Select.ani',
+                'Busy': '/Ryo/Busy.ani',
+                'Work': '/Ryo/Work.ani',
+                'Text Select': '/Ryo/Text Select.ani',
+                'Precision Select': '/Ryo/Precision Select.ani',
+                'Link Select': '/Ryo/Link.ani',
+                'Location Select': '/Ryo/Location Select.ani',
+                'Person Select': '/Ryo/Person Select.ani',
+                'Unavailable': '/Ryo/Unavailable.ani',
+                'Vertical Resize': '/Ryo/Vertical Resize.ani',
+                'Horizontal Resize': '/Ryo/Horizontal Resize.ani',
+                'Diagonal Resize 1': '/Ryo/Diagonal Resize1.ani',
+                'Diagonal Resize 2': '/Ryo/Diagonal Resize2.ani',
+                'Move': '/Ryo/Move.ani',
+                'Hand': '/Ryo/hand.ani'
+            };
+            
+            if (cursorMap[cursorName]) {
+                document.body.style.cursor = `url('${cursorMap[cursorName]}'), auto`;
+            }
+        }
+
+        // 设置光标
+        function setCursor(cursorName) {
+            currentCursor = cursorName;
+            applyCursor(cursorName);
+            generateCursorOptions();
+            saveSettings();
+        }
+
+        // 保存设置
+        function saveSettings() {
+            const settings = {
+                theme: currentTheme,
+                cursor: currentCursor,
+                fontSize: currentFontSize
+            };
+            localStorage.setItem('fileCompressSettings', JSON.stringify(settings));
+        }
+
+        // 加载设置
+        function loadSettings() {
+            const saved = localStorage.getItem('fileCompressSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                if (settings.theme) {
+                    setTheme(settings.theme);
+                }
+                if (settings.cursor) {
+                    currentCursor = settings.cursor;
+                    applyCursor(settings.cursor);
+                }
+                if (settings.fontSize) {
+                    currentFontSize = settings.fontSize;
+                    document.getElementById('fontSizeSlider').value = settings.fontSize;
+                    updateFontSize(settings.fontSize);
+                }
+            }
+        }
+    </script>
+</body>
+</html>

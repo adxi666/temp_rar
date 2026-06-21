@@ -4,19 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FileCompressTool - 文件压缩工具</title>
-    <style>
+    <style id="theme-styles">
+        /* 基础变量 */
+        :root {
+            --font-size: 16px;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        html {
+            font-size: var(--font-size);
+        }
+
         body {
             font-family: 'Segoe UI', 'Microsoft YaHei UI', sans-serif;
-            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
             min-height: 100vh;
-            color: #fff;
             padding: 20px;
+            transition: all 0.3s ease;
         }
 
         .container {
@@ -34,16 +42,17 @@
         .header h1 {
             font-size: 2.5rem;
             font-weight: 700;
-            background: linear-gradient(135deg, #00ffff, #8b5cf6);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
             margin-bottom: 10px;
         }
 
-        .header p {
-            color: #a0a0c0;
-            font-size: 1.1rem;
+        .settings-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
         }
 
         /* Tabs */
@@ -51,7 +60,6 @@
             display: flex;
             gap: 10px;
             margin-bottom: 30px;
-            background: rgba(255, 255, 255, 0.05);
             padding: 8px;
             border-radius: 12px;
         }
@@ -61,22 +69,11 @@
             padding: 15px 25px;
             background: transparent;
             border: none;
-            color: #a0a0c0;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
             border-radius: 8px;
             transition: all 0.3s ease;
-        }
-
-        .tab-btn:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
-        }
-
-        .tab-btn.active {
-            background: linear-gradient(135deg, #00ffff, #8b5cf6);
-            color: #0f0c29;
         }
 
         /* Tab Content */
@@ -90,29 +87,19 @@
 
         /* Card */
         .card {
-            background: rgba(255, 255, 255, 0.05);
-            backdrop-filter: blur(10px);
             border-radius: 16px;
             padding: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
             margin-bottom: 20px;
         }
 
         /* Drop Zone */
         .drop-zone {
-            border: 3px dashed rgba(0, 255, 255, 0.3);
+            border: 3px dashed;
             border-radius: 12px;
             padding: 50px 20px;
             text-align: center;
             cursor: pointer;
             transition: all 0.3s ease;
-            background: rgba(0, 255, 255, 0.02);
-        }
-
-        .drop-zone:hover,
-        .drop-zone.dragover {
-            border-color: #00ffff;
-            background: rgba(0, 255, 255, 0.1);
         }
 
         .drop-zone-icon {
@@ -122,13 +109,28 @@
 
         .drop-zone-text {
             font-size: 1.1rem;
-            color: #a0a0c0;
             margin-bottom: 5px;
         }
 
         .drop-zone-hint {
             font-size: 0.9rem;
-            color: #6b6b8a;
+            margin-bottom: 15px;
+        }
+
+        .select-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .select-btn {
+            padding: 10px 20px;
+            border: 2px solid;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
         }
 
         /* File List */
@@ -143,14 +145,9 @@
             align-items: center;
             justify-content: space-between;
             padding: 12px 15px;
-            background: rgba(255, 255, 255, 0.03);
             border-radius: 8px;
             margin-bottom: 8px;
             transition: background 0.2s;
-        }
-
-        .file-item:hover {
-            background: rgba(255, 255, 255, 0.08);
         }
 
         .file-info {
@@ -163,22 +160,12 @@
             font-size: 1.5rem;
         }
 
-        .file-name {
-            color: #fff;
-        }
-
         .remove-btn {
-            background: rgba(239, 68, 68, 0.2);
-            border: none;
-            color: #ef4444;
             padding: 8px 12px;
+            border: none;
             border-radius: 6px;
             cursor: pointer;
             transition: all 0.2s;
-        }
-
-        .remove-btn:hover {
-            background: rgba(239, 68, 68, 0.4);
         }
 
         /* Options */
@@ -190,14 +177,12 @@
         }
 
         .option-group {
-            background: rgba(255, 255, 255, 0.03);
             padding: 15px;
             border-radius: 8px;
         }
 
         .option-label {
             display: block;
-            color: #a0a0c0;
             font-size: 0.9rem;
             margin-bottom: 8px;
         }
@@ -206,18 +191,9 @@
         .option-select {
             width: 100%;
             padding: 12px;
-            background: rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 8px;
-            color: #fff;
             font-size: 1rem;
-            transition: border-color 0.3s;
-        }
-
-        .option-input:focus,
-        .option-select:focus {
-            outline: none;
-            border-color: #00ffff;
+            transition: all 0.3s;
         }
 
         /* Action Button */
@@ -225,21 +201,14 @@
             width: 100%;
             margin-top: 25px;
             padding: 18px;
-            background: linear-gradient(135deg, #00ffff, #8b5cf6);
             border: none;
             border-radius: 12px;
-            color: #0f0c29;
             font-size: 1.1rem;
             font-weight: 700;
             cursor: pointer;
             transition: all 0.3s ease;
             text-transform: uppercase;
             letter-spacing: 1px;
-        }
-
-        .action-btn:hover:not(:disabled) {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
         }
 
         .action-btn:disabled {
@@ -256,23 +225,14 @@
         }
 
         .status.success {
-            background: rgba(16, 185, 129, 0.2);
-            border: 1px solid #10b981;
-            color: #10b981;
             display: block;
         }
 
         .status.error {
-            background: rgba(239, 68, 68, 0.2);
-            border: 1px solid #ef4444;
-            color: #ef4444;
             display: block;
         }
 
         .status.info {
-            background: rgba(139, 92, 246, 0.2);
-            border: 1px solid #8b5cf6;
-            color: #8b5cf6;
             display: block;
         }
 
@@ -281,27 +241,18 @@
             display: inline-block;
             margin-top: 15px;
             padding: 15px 30px;
-            background: linear-gradient(135deg, #10b981, #059669);
-            color: white;
             text-decoration: none;
             border-radius: 10px;
             font-weight: 700;
             font-size: 1.1rem;
             transition: all 0.3s;
-            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
-        }
-
-        .download-link:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
         }
 
         /* Progress */
         .progress-bar {
             margin-top: 20px;
-            height: 8px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
+            height: 12px;
+            border-radius: 6px;
             overflow: hidden;
             display: none;
         }
@@ -312,10 +263,26 @@
 
         .progress-fill {
             height: 100%;
-            background: linear-gradient(90deg, #00ffff, #8b5cf6);
             width: 0%;
+            border-radius: 6px;
+            position: relative;
             transition: width 0.3s ease;
-            border-radius: 4px;
+        }
+
+        .progress-fill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
         }
 
         /* Bottom Image */
@@ -324,7 +291,6 @@
             width: 100%;
             border-radius: 12px;
             overflow: hidden;
-            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.2);
         }
 
         .bottom-image img {
@@ -338,7 +304,6 @@
             text-align: center;
             margin-top: 20px;
             padding: 20px;
-            color: #6b6b8a;
             font-size: 0.9rem;
         }
 
@@ -347,26 +312,812 @@
             width: 8px;
         }
 
-        ::-webkit-scrollbar-track {
+        /* 赛博朋克主题 */
+        body.cyberpunk {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #fff;
+        }
+
+        body.cyberpunk .header h1 {
+            background: linear-gradient(135deg, #00ffff, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        body.cyberpunk .header p {
+            color: #a0a0c0;
+        }
+
+        body.cyberpunk .settings-link {
+            background: linear-gradient(135deg, #00ffff, #8b5cf6);
+            color: #0f0c29;
+        }
+
+        body.cyberpunk .settings-link:hover {
+            box-shadow: 0 5px 20px rgba(0, 255, 255, 0.4);
+        }
+
+        body.cyberpunk .tabs {
             background: rgba(255, 255, 255, 0.05);
         }
 
-        ::-webkit-scrollbar-thumb {
-            background: rgba(0, 255, 255, 0.3);
-            border-radius: 4px;
+        body.cyberpunk .tab-btn {
+            color: #a0a0c0;
         }
 
-        ::-webkit-scrollbar-thumb:hover {
+        body.cyberpunk .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        body.cyberpunk .tab-btn.active {
+            background: linear-gradient(135deg, #00ffff, #8b5cf6);
+            color: #0f0c29;
+        }
+
+        body.cyberpunk .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        body.cyberpunk .drop-zone {
+            border-color: rgba(0, 255, 255, 0.3);
+            background: rgba(0, 255, 255, 0.02);
+        }
+
+        body.cyberpunk .drop-zone:hover,
+        body.cyberpunk .drop-zone.dragover {
+            border-color: #00ffff;
+            background: rgba(0, 255, 255, 0.1);
+        }
+
+        body.cyberpunk .drop-zone-text {
+            color: #a0a0c0;
+        }
+
+        body.cyberpunk .drop-zone-hint {
+            color: #6b6b8a;
+        }
+
+        body.cyberpunk .select-btn {
+            background: rgba(0, 255, 255, 0.1);
+            border-color: #00ffff;
+            color: #00ffff;
+        }
+
+        body.cyberpunk .select-btn:hover {
+            background: rgba(0, 255, 255, 0.2);
+        }
+
+        body.cyberpunk .file-item {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        body.cyberpunk .file-item:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        body.cyberpunk .file-name {
+            color: #fff;
+        }
+
+        body.cyberpunk .remove-btn {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        body.cyberpunk .remove-btn:hover {
+            background: rgba(239, 68, 68, 0.4);
+        }
+
+        body.cyberpunk .option-group {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        body.cyberpunk .option-label {
+            color: #a0a0c0;
+        }
+
+        body.cyberpunk .option-input,
+        body.cyberpunk .option-select {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        body.cyberpunk .option-input:focus,
+        body.cyberpunk .option-select:focus {
+            outline: none;
+            border-color: #00ffff;
+        }
+
+        body.cyberpunk .action-btn {
+            background: linear-gradient(135deg, #00ffff, #8b5cf6);
+            color: #0f0c29;
+        }
+
+        body.cyberpunk .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        body.cyberpunk .status.success {
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid #10b981;
+            color: #10b981;
+        }
+
+        body.cyberpunk .status.error {
+            background: rgba(239, 68, 68, 0.2);
+            border: 1px solid #ef4444;
+            color: #ef4444;
+        }
+
+        body.cyberpunk .status.info {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid #8b5cf6;
+            color: #8b5cf6;
+        }
+
+        body.cyberpunk .download-link {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        body.cyberpunk .download-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        body.cyberpunk .progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.cyberpunk .progress-fill {
+            background: linear-gradient(90deg, #00ffff, #8b5cf6);
+        }
+
+        body.cyberpunk .bottom-image {
+            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.2);
+        }
+
+        body.cyberpunk .footer {
+            color: #6b6b8a;
+        }
+
+        body.cyberpunk ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        body.cyberpunk ::-webkit-scrollbar-thumb {
+            background: rgba(0, 255, 255, 0.3);
+        }
+
+        body.cyberpunk ::-webkit-scrollbar-thumb:hover {
             background: rgba(0, 255, 255, 0.5);
+        }
+
+        /* 可爱风主题 */
+        body.cute {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            color: #5a3e2b;
+        }
+
+        body.cute .header h1 {
+            color: #ff6b6b;
+        }
+
+        body.cute .header p {
+            color: #a0522d;
+        }
+
+        body.cute .settings-link {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            color: #5a3e2b;
+        }
+
+        body.cute .settings-link:hover {
+            box-shadow: 0 5px 20px rgba(255, 154, 158, 0.4);
+        }
+
+        body.cute .tabs {
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        body.cute .tab-btn {
+            color: #8b4513;
+        }
+
+        body.cute .tab-btn:hover {
+            background: rgba(255, 182, 193, 0.3);
+            color: #d2691e;
+        }
+
+        body.cute .tab-btn.active {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            color: #5a3e2b;
+        }
+
+        body.cute .card {
+            background: rgba(255, 255, 255, 0.8);
+            border: 2px solid #ffb3c1;
+        }
+
+        body.cute .drop-zone {
+            border-color: #ffb6c1;
+            background: rgba(255, 182, 193, 0.1);
+        }
+
+        body.cute .drop-zone:hover,
+        body.cute .drop-zone.dragover {
+            border-color: #ff69b4;
+            background: rgba(255, 182, 193, 0.2);
+        }
+
+        body.cute .select-btn {
+            background: rgba(255, 182, 193, 0.2);
+            border-color: #ff69b4;
+            color: #d2691e;
+        }
+
+        body.cute .select-btn:hover {
+            background: rgba(255, 182, 193, 0.3);
+        }
+
+        body.cute .file-item {
+            background: rgba(255, 228, 196, 0.3);
+        }
+
+        body.cute .file-item:hover {
+            background: rgba(255, 218, 185, 0.5);
+        }
+
+        body.cute .remove-btn {
+            background: rgba(255, 107, 107, 0.2);
+            color: #ff6b6b;
+        }
+
+        body.cute .option-group {
+            background: rgba(255, 228, 196, 0.3);
+        }
+
+        body.cute .option-input,
+        body.cute .option-select {
+            background: #fff5ee;
+            border: 2px solid #ffd700;
+            color: #8b4513;
+        }
+
+        body.cute .option-input:focus,
+        body.cute .option-select:focus {
+            outline: none;
+            border-color: #ff69b4;
+        }
+
+        body.cute .action-btn {
+            background: linear-gradient(135deg, #ff9a9e, #fecfef);
+            color: #5a3e2b;
+        }
+
+        body.cute .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 154, 158, 0.3);
+        }
+
+        body.cute .status.success {
+            background: rgba(144, 238, 144, 0.3);
+            border: 1px solid #32cd32;
+            color: #228b22;
+        }
+
+        body.cute .status.error {
+            background: rgba(255, 99, 71, 0.3);
+            border: 1px solid #ff6347;
+            color: #dc143c;
+        }
+
+        body.cute .status.info {
+            background: rgba(135, 206, 250, 0.3);
+            border: 1px solid #87cefa;
+            color: #4169e1;
+        }
+
+        body.cute .download-link {
+            background: linear-gradient(135deg, #98fb98, #90ee90);
+            color: #228b22;
+            box-shadow: 0 4px 15px rgba(144, 238, 144, 0.4);
+        }
+
+        body.cute .download-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(144, 238, 144, 0.5);
+        }
+
+        body.cute .progress-bar {
+            background: rgba(255, 182, 193, 0.3);
+        }
+
+        body.cute .progress-fill {
+            background: linear-gradient(90deg, #ff69b4, #ffb6c1);
+        }
+
+        body.cute .bottom-image {
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.2);
+        }
+
+        body.cute .footer {
+            color: #8b4513;
+        }
+
+        body.cute ::-webkit-scrollbar-track {
+            background: rgba(255, 182, 193, 0.2);
+        }
+
+        body.cute ::-webkit-scrollbar-thumb {
+            background: rgba(255, 182, 193, 0.6);
+        }
+
+        /* 纯白简洁风主题 */
+        body.minimal {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        body.minimal .header h1 {
+            color: #333;
+        }
+
+        body.minimal .header p {
+            color: #666;
+        }
+
+        body.minimal .settings-link {
+            background: #333;
+            color: #fff;
+        }
+
+        body.minimal .settings-link:hover {
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        body.minimal .tabs {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+        }
+
+        body.minimal .tab-btn {
+            color: #666;
+        }
+
+        body.minimal .tab-btn:hover {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        body.minimal .tab-btn.active {
+            background: #333;
+            color: #fff;
+        }
+
+        body.minimal .card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        body.minimal .drop-zone {
+            border-color: #ddd;
+            background: #fafafa;
+        }
+
+        body.minimal .drop-zone:hover,
+        body.minimal .drop-zone.dragover {
+            border-color: #333;
+            background: #f5f5f5;
+        }
+
+        body.minimal .select-btn {
+            background: #f5f5f5;
+            border-color: #ddd;
+            color: #333;
+        }
+
+        body.minimal .select-btn:hover {
+            background: #e0e0e0;
+        }
+
+        body.minimal .file-item {
+            background: #f5f5f5;
+        }
+
+        body.minimal .file-item:hover {
+            background: #e0e0e0;
+        }
+
+        body.minimal .remove-btn {
+            background: #ffcccc;
+            color: #cc0000;
+        }
+
+        body.minimal .option-group {
+            background: #fafafa;
+        }
+
+        body.minimal .option-input,
+        body.minimal .option-select {
+            background: #fff;
+            border: 1px solid #ddd;
+            color: #333;
+        }
+
+        body.minimal .action-btn {
+            background: #333;
+            color: #fff;
+        }
+
+        body.minimal .action-btn:hover:not(:disabled) {
+            background: #555;
+        }
+
+        body.minimal .status.success {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            color: #155724;
+        }
+
+        body.minimal .status.error {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+            color: #721c24;
+        }
+
+        body.minimal .status.info {
+            background: #d1ecf1;
+            border: 1px solid #17a2b8;
+            color: #0c5460;
+        }
+
+        body.minimal .download-link {
+            background: #28a745;
+            color: white;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        body.minimal .download-link:hover {
+            background: #218838;
+            transform: translateY(-3px);
+        }
+
+        body.minimal .progress-bar {
+            background: #e0e0e0;
+        }
+
+        body.minimal .progress-fill {
+            background: linear-gradient(90deg, #333, #666);
+        }
+
+        body.minimal .bottom-image {
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        body.minimal .footer {
+            color: #666;
+        }
+
+        body.minimal ::-webkit-scrollbar-track {
+            background: #f0f0f0;
+        }
+
+        body.minimal ::-webkit-scrollbar-thumb {
+            background: #ccc;
+        }
+
+        /* 地中海彩色风主题 */
+        body.mediterranean {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #fff;
+        }
+
+        body.mediterranean .header h1 {
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        body.mediterranean .header p {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        body.mediterranean .settings-link {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: #fff;
+        }
+
+        body.mediterranean .settings-link:hover {
+            box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+        }
+
+        body.mediterranean .tabs {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+        }
+
+        body.mediterranean .tab-btn {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        body.mediterranean .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        body.mediterranean .tab-btn.active {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: #fff;
+        }
+
+        body.mediterranean .card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        body.mediterranean .drop-zone {
+            border-color: rgba(240, 147, 251, 0.5);
+            background: rgba(240, 147, 251, 0.05);
+        }
+
+        body.mediterranean .drop-zone:hover,
+        body.mediterranean .drop-zone.dragover {
+            border-color: #f093fb;
+            background: rgba(240, 147, 251, 0.1);
+        }
+
+        body.mediterranean .select-btn {
+            background: rgba(240, 147, 251, 0.1);
+            border-color: #f093fb;
+            color: #fff;
+        }
+
+        body.mediterranean .select-btn:hover {
+            background: rgba(240, 147, 251, 0.2);
+        }
+
+        body.mediterranean .file-item {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.mediterranean .file-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        body.mediterranean .remove-btn {
+            background: rgba(245, 87, 108, 0.3);
+            color: #fff;
+        }
+
+        body.mediterranean .option-group {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        body.mediterranean .option-input,
+        body.mediterranean .option-select {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+        }
+
+        body.mediterranean .action-btn {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: #fff;
+        }
+
+        body.mediterranean .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(240, 147, 251, 0.3);
+        }
+
+        body.mediterranean .status.success {
+            background: rgba(100, 221, 23, 0.3);
+            border: 1px solid #64dd17;
+            color: #fff;
+        }
+
+        body.mediterranean .status.error {
+            background: rgba(245, 87, 108, 0.3);
+            border: 1px solid #f5576c;
+            color: #fff;
+        }
+
+        body.mediterranean .status.info {
+            background: rgba(102, 126, 234, 0.3);
+            border: 1px solid #667eea;
+            color: #fff;
+        }
+
+        body.mediterranean .download-link {
+            background: linear-gradient(135deg, #64dd17, #00c853);
+            color: white;
+            box-shadow: 0 4px 15px rgba(100, 221, 23, 0.3);
+        }
+
+        body.mediterranean .download-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(100, 221, 23, 0.4);
+        }
+
+        body.mediterranean .progress-bar {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        body.mediterranean .progress-fill {
+            background: linear-gradient(90deg, #f093fb, #f5576c);
+        }
+
+        body.mediterranean .bottom-image {
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.2);
+        }
+
+        body.mediterranean .footer {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* 多巴胺风主题 */
+        body.dopamine {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 50%, #30cfd0 100%);
+            color: #333;
+        }
+
+        body.dopamine .header h1 {
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        body.dopamine .header p {
+            color: #555;
+        }
+
+        body.dopamine .settings-link {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            color: #fff;
+        }
+
+        body.dopamine .settings-link:hover {
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        body.dopamine .tabs {
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        body.dopamine .tab-btn {
+            color: #666;
+        }
+
+        body.dopamine .tab-btn:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        body.dopamine .tab-btn.active {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            color: #fff;
+        }
+
+        body.dopamine .card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 3px solid #ff6b6b;
+        }
+
+        body.dopamine .drop-zone {
+            border-color: #4ecdc4;
+            background: rgba(78, 205, 196, 0.1);
+        }
+
+        body.dopamine .drop-zone:hover,
+        body.dopamine .drop-zone.dragover {
+            border-color: #ff6b6b;
+            background: rgba(255, 107, 107, 0.1);
+        }
+
+        body.dopamine .select-btn {
+            background: rgba(78, 205, 196, 0.1);
+            border-color: #4ecdc4;
+            color: #333;
+        }
+
+        body.dopamine .select-btn:hover {
+            background: rgba(78, 205, 196, 0.2);
+        }
+
+        body.dopamine .file-item {
+            background: rgba(255, 230, 109, 0.2);
+        }
+
+        body.dopamine .file-item:hover {
+            background: rgba(255, 107, 107, 0.2);
+        }
+
+        body.dopamine .remove-btn {
+            background: rgba(255, 107, 107, 0.3);
+            color: #ff6b6b;
+        }
+
+        body.dopamine .option-group {
+            background: rgba(78, 205, 196, 0.1);
+        }
+
+        body.dopamine .option-input,
+        body.dopamine .option-select {
+            background: #fff;
+            border: 2px solid #4ecdc4;
+            color: #333;
+        }
+
+        body.dopamine .action-btn {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            color: #fff;
+        }
+
+        body.dopamine .action-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 107, 107, 0.4);
+        }
+
+        body.dopamine .status.success {
+            background: rgba(78, 205, 196, 0.3);
+            border: 2px solid #4ecdc4;
+            color: #006666;
+        }
+
+        body.dopamine .status.error {
+            background: rgba(255, 107, 107, 0.3);
+            border: 2px solid #ff6b6b;
+            color: #cc0000;
+        }
+
+        body.dopamine .status.info {
+            background: rgba(255, 230, 109, 0.3);
+            border: 2px solid #feca57;
+            color: #cc9900;
+        }
+
+        body.dopamine .download-link {
+            background: linear-gradient(135deg, #4ecdc4, #00b894);
+            color: white;
+            box-shadow: 0 4px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        body.dopamine .download-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(78, 205, 196, 0.5);
+        }
+
+        body.dopamine .progress-bar {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        body.dopamine .progress-fill {
+            background: linear-gradient(90deg, #ff6b6b, #feca57, #4ecdc4);
+        }
+
+        body.dopamine .bottom-image {
+            box-shadow: 0 10px 40px rgba(255, 107, 107, 0.3);
+        }
+
+        body.dopamine .footer {
+            color: #555;
         }
     </style>
 </head>
-<body>
+<body class="cyberpunk">
     <div class="container">
         <!-- Header -->
         <div class="header">
             <h1>🚀 FileCompressTool</h1>
             <p>笔电男大手搓小玩具——简易压缩工具</p>
+            <a href="/settings" class="settings-link">⚙️ 设置</a>
         </div>
 
         <!-- Tabs -->
@@ -383,11 +1134,11 @@
                     <div class="drop-zone-icon">📁</div>
                     <div class="drop-zone-text">拖拽文件/文件夹到此处喵 或 点击选择喵</div>
                     <div class="drop-zone-hint">支持 .txt, .html, .c, .cpp, .java, .docx, .xlsx 等格式喵，也支持文件夹喵</div>
-                    <div style="margin-top: 15px;">
-                        <button onclick="document.getElementById('compress-files').click()" style="background: rgba(0,255,255,0.2); border: 1px solid #0ff; color: #0ff; padding: 8px 15px; border-radius: 6px; cursor: pointer; margin-right: 10px;">
+                    <div class="select-buttons">
+                        <button onclick="document.getElementById('compress-files').click()" class="select-btn">
                             📄 选择文件
                         </button>
-                        <button onclick="document.getElementById('compress-folder').click()" style="background: rgba(139,92,246,0.2); border: 1px solid #8b5cf6; color: #8b5cf6; padding: 8px 15px; border-radius: 6px; cursor: pointer;">
+                        <button onclick="document.getElementById('compress-folder').click()" class="select-btn">
                             📂 选择文件夹
                         </button>
                     </div>
@@ -479,6 +1230,49 @@
 
         let compressFiles = [];
         let decompressFile = null;
+
+        // 加载设置
+        function loadSettings() {
+            const saved = localStorage.getItem('fileCompressSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                if (settings.theme) {
+                    document.body.className = settings.theme;
+                }
+                if (settings.fontSize) {
+                    document.documentElement.style.fontSize = settings.fontSize + 'px';
+                }
+                if (settings.cursor) {
+                    applyCursor(settings.cursor);
+                }
+            }
+        }
+
+        // 应用光标
+        function applyCursor(cursorName) {
+            const cursorMap = {
+                'Normal Select': '/Ryo/Normal Select.ani',
+                'Help Select': '/Ryo/Help Select.ani',
+                'Busy': '/Ryo/Busy.ani',
+                'Work': '/Ryo/Work.ani',
+                'Text Select': '/Ryo/Text Select.ani',
+                'Precision Select': '/Ryo/Precision Select.ani',
+                'Link Select': '/Ryo/Link.ani',
+                'Location Select': '/Ryo/Location Select.ani',
+                'Person Select': '/Ryo/Person Select.ani',
+                'Unavailable': '/Ryo/Unavailable.ani',
+                'Vertical Resize': '/Ryo/Vertical Resize.ani',
+                'Horizontal Resize': '/Ryo/Horizontal Resize.ani',
+                'Diagonal Resize 1': '/Ryo/Diagonal Resize1.ani',
+                'Diagonal Resize 2': '/Ryo/Diagonal Resize2.ani',
+                'Move': '/Ryo/Move.ani',
+                'Hand': '/Ryo/hand.ani'
+            };
+            
+            if (cursorMap[cursorName]) {
+                document.body.style.cursor = `url('${cursorMap[cursorName]}'), auto`;
+            }
+        }
 
         // Tab Switching
         function switchTab(tab) {
@@ -654,6 +1448,27 @@
             }
         }
 
+        // 动画进度条
+        function animateProgress(progressFillId, duration = 2000) {
+            const progressFill = document.getElementById(progressFillId);
+            const startTime = Date.now();
+            
+            function updateProgress() {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min(elapsed / duration, 0.95);
+                
+                // 模拟更真实的进度，不是匀速的
+                const easedProgress = 1 - Math.pow(1 - progress, 3);
+                progressFill.style.width = `${easedProgress * 100}%`;
+                
+                if (progress < 0.95) {
+                    requestAnimationFrame(updateProgress);
+                }
+            }
+            
+            updateProgress();
+        }
+
         // Compress Function
         async function compress() {
             if (compressFiles.length === 0) return;
@@ -673,8 +1488,8 @@
             formData.append('format', document.getElementById('compress-format').value);
             formData.append('output_name', document.getElementById('compress-output').value || 'compressed');
 
-            // Simulate progress
-            progressFill.style.width = '30%';
+            // 开始进度动画
+            animateProgress('compress-progress-fill', 3000);
 
             try {
                 const response = await fetch('/api/compress', {
@@ -684,6 +1499,7 @@
 
                 const result = await response.json();
 
+                // 完成进度
                 progressFill.style.width = '100%';
 
                 if (result.success) {
@@ -711,8 +1527,10 @@
                 status.textContent = `错误: ${error.message}`;
             } finally {
                 btn.disabled = false;
-                progress.classList.remove('active');
-                progressFill.style.width = '0%';
+                setTimeout(() => {
+                    progress.classList.remove('active');
+                    progressFill.style.width = '0%';
+                }, 1000);
             }
         }
 
@@ -733,8 +1551,8 @@
             const formData = new FormData();
             formData.append('archive', decompressFile);
 
-            // Simulate progress
-            progressFill.style.width = '30%';
+            // 开始进度动画
+            animateProgress('decompress-progress-fill', 2000);
 
             try {
                 const response = await fetch('/api/decompress', {
@@ -744,6 +1562,7 @@
 
                 const result = await response.json();
 
+                // 完成进度
                 progressFill.style.width = '100%';
 
                 if (result.success) {
@@ -758,12 +1577,15 @@
                 status.textContent = `错误: ${error.message}`;
             } finally {
                 btn.disabled = false;
-                progress.classList.remove('active');
-                progressFill.style.width = '0%';
+                setTimeout(() => {
+                    progress.classList.remove('active');
+                    progressFill.style.width = '0%';
+                }, 1000);
             }
         }
 
         // Initialize
+        loadSettings();
         initDragDrop();
     </script>
 </body>

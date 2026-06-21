@@ -28,6 +28,11 @@ def index():
     return render_template('index.html')
 
 
+@app.route('/settings')
+def settings():
+    return render_template('settings.html')
+
+
 @app.route('/imagesrc.jpg')
 def get_image():
     try:
@@ -62,6 +67,53 @@ def get_image():
             
     except Exception as e:
         print(f'Error loading image: {e}')
+        return f'Error: {e}', 500
+
+
+@app.route('/Ryo/<path:filename>')
+def get_cursor(filename):
+    """提供Ryo文件夹中的光标文件"""
+    try:
+        # 获取文件路径，兼容打包后的环境
+        if getattr(sys, 'frozen', False) and hasattr(sys, '_MEIPASS'):
+            # 打包后的环境
+            base_path = Path(sys._MEIPASS)
+        else:
+            # 开发环境
+            base_path = Path(__file__).parent
+        
+        # 构建Ryo基础目录路径
+        ryo_base_dir = base_path / 'Ryo'
+        
+        # 构造路径并解析为绝对路径
+        cursor_path = (ryo_base_dir / filename).resolve()
+        ryo_base_dir_resolved = ryo_base_dir.resolve()
+        
+        # 路径遍历安全检查：确保路径在Ryo目录内
+        if not str(cursor_path).startswith(str(ryo_base_dir_resolved)):
+            print(f'Path traversal attempt: {filename}')
+            return 'Invalid path', 400
+        
+        if cursor_path.exists():
+            return send_file(cursor_path)
+        else:
+            # 尝试备选文件夹
+            alternative_ryo_dir = ryo_base_dir / '替换'
+            alternative_path = (alternative_ryo_dir / filename).resolve()
+            alternative_ryo_dir_resolved = alternative_ryo_dir.resolve()
+            
+            # 对备选路径也进行安全检查
+            if not str(alternative_path).startswith(str(alternative_ryo_dir_resolved)):
+                print(f'Path traversal attempt in alternative: {filename}')
+                return 'Invalid path', 400
+                
+            if alternative_path.exists():
+                return send_file(alternative_path)
+            else:
+                print(f'Cursor not found: {filename}')
+                return 'Cursor not found', 404
+    except Exception as e:
+        print(f'Error loading cursor: {e}')
         return f'Error: {e}', 500
 
 
@@ -163,7 +215,16 @@ def decompress():
 @app.route('/download/<filename>')
 def download(filename):
     try:
-        return send_file(OUTPUT_FOLDER / filename, as_attachment=True)
+        # 构造路径并解析为绝对路径
+        file_path = (OUTPUT_FOLDER / filename).resolve()
+        output_folder_resolved = OUTPUT_FOLDER.resolve()
+        
+        # 路径遍历安全检查：确保路径在输出文件夹内
+        if not str(file_path).startswith(str(output_folder_resolved)):
+            print(f'Path traversal attempt in download: {filename}')
+            return 'Invalid path', 400
+        
+        return send_file(file_path, as_attachment=True)
     except Exception as e:
         return jsonify({'success': False, 'error': str(e)}), 404
 

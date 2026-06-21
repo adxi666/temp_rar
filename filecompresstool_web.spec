@@ -4,7 +4,11 @@ from pathlib import Path
 
 # Collect all templates
 templates_dir = Path('templates')
-datas = [('templates', 'templates'), ('imagesrc.jpg', '.')]
+datas = [
+    ('templates', 'templates'), 
+    ('imagesrc.jpg', '.'),
+    ('Ryo', 'Ryo'),
+]
 
 a = Analysis(
     ['web_app.py'],
