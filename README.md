@@ -6,7 +6,7 @@
 
 ### **Web 版本 (推荐)** - `filecompresstool_web.exe`
 - 基于 HTML/CSS/JavaScript 的现代化界面
-- 美观的赛博朋克风格设计
+- 可自选界面风格
 - 支持拖拽上传
 - 自动打开浏览器
 
@@ -62,6 +62,7 @@ rar/
 │   └── filecompresstool_web.exe   # Web版本
 ├── templates/                     # Web界面模板
 │   └── index.html
+        setting.html              
 ├── compress_tool.py              # 核心压缩功能
 ├── web_app.py                    # Web应用
 ├── build_web.bat                 # 打包脚本
